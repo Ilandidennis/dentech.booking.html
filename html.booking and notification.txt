@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dentech Logistics Booking</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Orbitron', sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding-top: 50px;
+    }
+    .booking-container {
+        width: 400px;
+        background: rgba(0,0,0,0.7);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 20px #00f0ff, 0 0 40px #00f0ff inset;
+        margin-right: 20px;
+    }
+    h2 {
+        text-align: center;
+        color: #00f0ff;
+        text-shadow: 0 0 10px #00f0ff;
+        margin-bottom: 20px;
+    }
+    label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 5px;
+    }
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+    input[type="submit"] {
+        margin-top: 20px;
+        background: #00f0ff;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    input[type="submit"]:hover {
+        background: #00ffd5;
+        box-shadow: 0 0 10px #00f0ff;
+    }
+    .confirmation {
+        text-align: center;
+        margin-top: 15px;
+        color: #00ffd5;
+        font-weight: bold;
+    }
+    .bookings {
+        width: 400px;
+        background: rgba(0,0,0,0.7);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 20px #00f0ff, 0 0 40px #00f0ff inset;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    .bookings h3 {
+        text-align: center;
+        color: #00f0ff;
+        margin-bottom: 20px;
+    }
+    .booking-item {
+        background: rgba(255,255,255,0.05);
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+</style>
+</head>
+<body>
+<div class="booking-container">
+    <h2>Dentech Logistics Booking</h2>
+    <form id="bookingForm" onsubmit="submitForm(event)">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required>
+        
+        <label for="service">Select Service</label>
+        <select id="service" name="service" required>
+            <option value="KRA PIN Registration & Retrieval">KRA PIN Registration & Retrieval</option>
+            <option value="KRA Returns Filing">KRA Returns Filing</option>
+            <option value="NSSF Registration">NSSF Registration</option>
+            <option value="SHA Registration">SHA Registration</option>
+            <option value="Business Posters & Graphic Design">Business Posters & Graphic Design</option>
+            <option value="Social Media Services">Social Media Services</option>
+            <option value="Good Conduct Certificate Assistance">Good Conduct Certificate Assistance</option>
+            <option value="Online Government Services Support">Online Government Services Support</option>
+        </select>
+
+        <label for="date">Preferred Date</label>
+        <input type="date" id="date" name="date" required>
+
+        <label for="time">Preferred Time</label>
+        <input type="time" id="time" name="time" required>
+
+        <label for="contact">Contact Number / Email</label>
+        <input type="text" id="contact" name="contact" required>
+
+        <input type="submit" value="Submit Booking">
+        <div class="confirmation" id="confirmation"></div>
+    </form>
+</div>
+<div class="bookings">
+    <h3>All Bookings</h3>
+    <div id="bookingList"></div>
+</div>
+<script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+<script>
+(function(){emailjs.init('YOUR_EMAILJS_USER_ID');})(); // Replace with your EmailJS user ID
+
+let allBookings = [];
+function submitForm(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value;
+    const service = document.getElementById('service').value;
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    const contact = document.getElementById('contact').value;
+
+    const booking = {name, service, date, time, contact};
+    allBookings.push(booking);
+
+    document.getElementById('confirmation').innerText = `Thank you ${name}! Your booking for ${service} on ${date} at ${time} has been received.`;
+
+    document.getElementById('bookingForm').reset();
+    updateBookingList();
+
+    sendEmailNotification(booking);
+    sendWhatsAppNotification(booking);
+}
+
+function updateBookingList() {
+    const list = document.getElementById('bookingList');
+    list.innerHTML = '';
+    allBookings.forEach((b, index) => {
+        const div = document.createElement('div');
+        div.className = 'booking-item';
+        div.innerText = `${index + 1}. ${b.name} - ${b.service} on ${b.date} at ${b.time} | Contact: ${b.contact}`;
+        list.appendChild(div);
+    });
+}
+
+function sendEmailNotification(booking) {
+    emailjs.send('YOUR_SERVICE_ID','YOUR_TEMPLATE_ID',{
+        client_name: booking.name,
+        service: booking.service,
+        date: booking.date,
+        time: booking.time,
+        contact: booking.contact
+    }).then(function(response){
+        console.log('Email sent successfully!', response.status, response.text);
+    }, function(error){
+        console.log('Email failed...', error);
+    });
+}
+
+function sendWhatsAppNotification(booking) {
+    const message = `New booking from ${booking.name} for ${booking.service} on ${booking.date} at ${booking.time}. Contact: ${booking.contact}`;
+    const phoneNumber = 'YOUR_PHONE_NUMBER'; // Replace with your number including country code
+    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+}
+</script>
+</body>
+</html>
